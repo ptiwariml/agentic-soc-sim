@@ -54,6 +54,8 @@ Multi-agent SOC simulation powered by DeepSeek LLM:
 ## Safety Notes
 
 - MCP server binds to `127.0.0.1` only (localhost, not exposed to network)
+- Streamlit binds to `127.0.0.1` only (via `.streamlit/config.toml`)
+- Streamlit telemetry/analytics disabled (`gatherUsageStats = false`)
 - API keys loaded from environment variables / `.env` file
 - All firewall actions are simulated (no real network changes)
 - Knowledge graph persists to `knowledge_graph.json` (gitignored)
