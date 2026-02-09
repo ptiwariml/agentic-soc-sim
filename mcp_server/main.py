@@ -57,7 +57,7 @@ def check_ip_reputation(ip: str, api_key: str = None) -> str:
     
     # Debug info for troubleshooting
     if not vt_key:
-        print(f"DEBUG: VT Key is missing. Env path used: {env_path}")
+        print(f"DEBUG: VT Key is missing. Env file searched in: {root_dir}")
     elif vt_key == "your-virustotal-key-here":
         print("DEBUG: VT Key is still the placeholder.")
     else:
@@ -67,8 +67,8 @@ def check_ip_reputation(ip: str, api_key: str = None) -> str:
     if ip.startswith("192.168") or ip.startswith("10.") or ip.startswith("172.16"):
         # Special case for our demo malicious IP
         if ip == "10.0.0.5":
-             return "恶意：内部 IP，但被标记为已知的 C2 服务器 (模拟数据)。"
-        return "安全：内部 IP 地址。"
+             return "Malicious: Internal IP flagged as known C2 server (simulated data)."
+        return "Safe: Internal IP address."
 
     if vt_key and vt_key != "your-virustotal-key-here":
         try:
@@ -83,23 +83,23 @@ def check_ip_reputation(ip: str, api_key: str = None) -> str:
                 suspicious = stats['suspicious']
                 
                 if malicious > 0:
-                    return f"恶意：VirusTotal 发现 {malicious} 个引擎将其标记为恶意，{suspicious} 个标记为可疑。"
+                    return f"Malicious: VirusTotal found {malicious} engines flagged as malicious, {suspicious} flagged as suspicious."
                 else:
-                    return f"安全：VirusTotal 未发现威胁 ({stats['harmless']} 个引擎标记为安全)。"
+                    return f"Safe: VirusTotal found no threats ({stats['harmless']} engines flagged as safe)."
             else:
-                return f"错误：VirusTotal API 调用失败 ({response.status_code})。"
+                return f"Error: VirusTotal API call failed ({response.status_code})."
         except Exception as e:
-            return f"错误：连接 VirusTotal 失败 - {str(e)}"
+            return f"Error: VirusTotal connection failed - {str(e)}"
     
     # Fallback Mock Data
     if ip == "8.8.8.8":
-        return "安全：Google DNS。"
+        return "Safe: Google DNS."
     elif ip == "1.1.1.1":
-        return "安全：Cloudflare DNS。"
+        return "Safe: Cloudflare DNS."
     elif ip == "67.203.7.205":
-        return "恶意：VirusTotal 发现 10 个引擎将其标记为恶意，0 个标记为可疑。"
+        return "Malicious: VirusTotal found 10 engines flagged as malicious, 0 flagged as suspicious."
     else:
-        return "未知：未找到相关记录 (无 VirusTotal Key)。"
+        return "Unknown: No records found (no VirusTotal Key)."
 
 def firewall_block_ip(ip: str) -> str:
     """Simulates blocking an IP on the firewall."""
@@ -137,7 +137,7 @@ def graph_add_entity(entity_type: str, entity_value: str, attributes: Dict[str, 
     node_id = f"{entity_type}:{entity_value}"
     knowledge_graph.add_node(node_id, type=entity_type, value=entity_value, **attributes)
     save_graph()
-    return f"已添加实体: {node_id}"
+    return f"Entity added: {node_id}"
 
 def graph_add_relation(source_type: str, source_value: str, relation: str, target_type: str, target_value: str) -> str:
     """Adds a relationship (edge) between two entities."""
@@ -151,13 +151,13 @@ def graph_add_relation(source_type: str, source_value: str, relation: str, targe
         
     knowledge_graph.add_edge(source_id, target_id, relation=relation)
     save_graph()
-    return f"已添加关系: {source_id} --[{relation}]--> {target_id}"
+    return f"Relation added: {source_id} --[{relation}]--> {target_id}"
 
 def graph_query(entity_type: str, entity_value: str) -> str:
     """Queries the graph for related entities."""
     node_id = f"{entity_type}:{entity_value}"
     if not knowledge_graph.has_node(node_id):
-        return "未在图谱中找到该实体。"
+        return "Entity not found in graph."
     
     neighbors = knowledge_graph.neighbors(node_id)
     results = []
@@ -167,9 +167,9 @@ def graph_query(entity_type: str, entity_value: str) -> str:
         results.append(f"- [{relation}] -> {neighbor}")
     
     if not results:
-        return "该实体在图谱中是孤立的。"
+        return "This entity is isolated in the graph."
     
-    return "关联实体:\n" + "\n".join(results)
+    return "Related entities:\n" + "\n".join(results)
 
 def ask_human_approval(action: str, reason: str) -> str:
     """
@@ -312,4 +312,4 @@ def execute_tool(request: ToolRequest):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(app, host="127.0.0.1", port=8000)

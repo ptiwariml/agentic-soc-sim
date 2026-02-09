@@ -27,9 +27,9 @@ importlib.reload(agent.core)
 
 from agent.core import Agent
 
-st.set_page_config(page_title="ASPS - 自主安全运营平行仿真中心", layout="wide")
+st.set_page_config(page_title="ASPS - Autonomous SOC Parallel Simulation", layout="wide")
 
-st.title("🛡️ Agentic SOC Parallel Simulation (ASPS): 自主安全运营平行仿真中心")
+st.title("🛡️ Agentic SOC Parallel Simulation (ASPS): Autonomous SOC Parallel Simulation Center")
 
 # Initialize session state
 if 'agent_history' not in st.session_state:
@@ -106,10 +106,10 @@ def stream_callback(log_entry):
 
 # Layout: Sidebar
 with st.sidebar:
-    st.header("⚙️ 系统配置")
-    
-    with st.expander("API Key 设置", expanded=True):
-        st.caption("配置将覆盖 .env 文件中的默认值 (仅本次会话有效)")
+    st.header("⚙️ System Configuration")
+
+    with st.expander("API Key Settings", expanded=True):
+        st.caption("Settings override .env defaults (current session only)")
         
         # Use session state to hold values if they exist, else fall back to env
         default_ds_key = st.session_state.get('deepseek_api_key', os.getenv("DEEPSEEK_API_KEY", ""))
@@ -118,10 +118,10 @@ with st.sidebar:
         deepseek_key_input = st.text_input("DeepSeek API Key", type="password", value=default_ds_key)
         vt_key_input = st.text_input("VirusTotal API Key", type="password", value=default_vt_key)
         
-        if st.button("💾 保存配置"):
+        if st.button("💾 Save Config"):
             st.session_state['deepseek_api_key'] = deepseek_key_input
             st.session_state['virustotal_api_key'] = vt_key_input
-            st.success("配置已更新！")
+            st.success("Configuration updated!")
             # Force reload agent with new keys
             st.session_state['agent_instance'] = Agent(
                 deepseek_api_key=deepseek_key_input,
@@ -131,38 +131,38 @@ with st.sidebar:
 
     
     st.markdown("---")
-    st.header("♾️ 平行仿真演练 (Parallel Simulation)")
-    st.caption("从剧本生成遥测数据，自动开发规则，并验证检测效果。")
+    st.header("♾️ Parallel Simulation")
+    st.caption("Generate telemetry from scenarios, auto-develop rules, and validate detection.")
     
-    default_scenario = """模拟 Lazarus 组织的一次攻击。
+    default_scenario = """Simulate a Lazarus group attack.
 
-1. 攻击者 (IP: 45.33.22.11) 向受害者 (User-Workstation-01) 发送钓鱼邮件，附件是 invoice.exe。
-2. 用户运行附件，invoice.exe 启动并连接 C2 服务器 (185.100.200.5)。
-3. 攻击者进行横向移动，尝试通过 SMB 爆破 DB-Server-01。
-4. 攻击者在 DB-Server-01 上建立持久化（创建计划任务 UpdaterService）。
-5. 攻击者将敏感数据打包，并从 DB-Server-01 外泄到 C2 服务器 (185.100.200.5)。"""
+1. Attacker (IP: 45.33.22.11) sends phishing email to victim (User-Workstation-01), attachment: invoice.exe.
+2. User executes attachment, invoice.exe launches and connects to C2 server (185.100.200.5).
+3. Attacker performs lateral movement, attempting SMB brute force against DB-Server-01.
+4. Attacker establishes persistence on DB-Server-01 (creates scheduled task UpdaterService).
+5. Attacker packages sensitive data and exfiltrates from DB-Server-01 to C2 server (185.100.200.5)."""
 
-    purple_scenario = st.text_area("输入演练剧本", value=default_scenario, height=180, key="purple_input")
-    purple_btn = st.button("🚀 启动全流程演练", type="primary")
+    purple_scenario = st.text_area("Enter Simulation Scenario", value=default_scenario, height=180, key="purple_input")
+    purple_btn = st.button("🚀 Start Full Simulation", type="primary")
 
 
 
     st.markdown("---")
-    st.header("⚙️ 图谱设置")
-    graph_height = st.slider("图谱高度", 400, 1000, 600, key="graph_height_slider")
-    graph_width = st.slider("图谱宽度", 400, 1200, 700, key="graph_width_slider")
-    
-    if st.button("🗑️ 清空知识图谱"):
+    st.header("⚙️ Graph Settings")
+    graph_height = st.slider("Graph Height", 400, 1000, 600, key="graph_height_slider")
+    graph_width = st.slider("Graph Width", 400, 1200, 700, key="graph_width_slider")
+
+    if st.button("🗑️ Clear Knowledge Graph"):
         try:
             requests.post("http://localhost:8000/graph/clear")
-            st.success("图谱已清空")
+            st.success("Graph cleared")
             time.sleep(1)
             st.rerun()
         except Exception as e:
-            st.error(f"清空失败: {e}")
+            st.error(f"Clear failed: {e}")
 
 # Layout: Main Area
-st.subheader("👥 安全运营团队 (SOC Team)")
+st.subheader("👥 SOC Team")
 agents_placeholder = st.empty()
 st.markdown("---")
 
@@ -170,15 +170,15 @@ st.markdown("---")
 row1_col1, row1_col2, row1_col3 = st.columns([1, 1, 1])
 
 with row1_col1:
-    st.subheader("🛠️ 检测工程工作台 (Detection Engineering Workspace)")
+    st.subheader("🛠️ Detection Engineering Workspace")
     detection_workspace_placeholder = st.empty()
 
 with row1_col2:
-    st.subheader("📋 实时告警队列 (Real-time Alert Queue)")
+    st.subheader("📋 Real-time Alert Queue")
     alert_queue_container = st.container(height=400)
 
 with row1_col3:
-    st.subheader("🧠 Agent 思维链 (Chain of Thought)")
+    st.subheader("🧠 Agent Chain of Thought")
     log_placeholder = st.empty()
 
 st.markdown("---")
@@ -187,19 +187,19 @@ st.markdown("---")
 row2_col1, row2_col2, row2_col3 = st.columns([1, 1, 1])
 
 with row2_col1:
-    st.subheader("🕸️ 知识图谱 (Knowledge Graph)")
+    st.subheader("🕸️ Knowledge Graph")
     graph_placeholder = st.empty()
 
 with row2_col2:
-    st.subheader("📄 调查报告 (Investigation Report)")
+    st.subheader("📄 Investigation Report")
     report_container = st.container(height=400)
     with report_container:
         report_placeholder = st.empty()
 
 with row2_col3:
-    st.subheader("👮‍♂️ 人工决策 (Human-in-the-Loop)")
+    st.subheader("👮‍♂️ Human-in-the-Loop")
     approval_placeholder = st.empty()
-    st.subheader("📜 决策历史 (Decision History)")
+    st.subheader("📜 Decision History")
     decision_history_container = st.container(height=200)
 
 def fetch_graph_data():
@@ -213,12 +213,12 @@ def fetch_graph_data():
 
 def draw_graph(graph_data, key=None):
     if not graph_data:
-        st.info("等待图谱数据生成...")
+        st.info("Waiting for graph data...")
         return
 
     # Check if nodes exist and are not empty
     if 'nodes' not in graph_data or not graph_data['nodes']:
-        st.info("暂无图谱数据 (节点为空)")
+        st.info("No graph data (empty nodes)")
         return
     
     try:
@@ -255,7 +255,7 @@ def draw_graph(graph_data, key=None):
             edges.append(Edge(source=source, target=target, label=label, color="#000000"))
 
         if not nodes:
-             st.info("暂无有效节点数据")
+             st.info("No valid node data")
              return
 
         # Configuration
@@ -280,7 +280,7 @@ def draw_graph(graph_data, key=None):
                               config=config)
                               
     except Exception as e:
-        print(f"绘图失败: {e}")
+        print(f"Graph rendering failed: {e}")
 
 def render_active_agents(logs):
     """
@@ -307,14 +307,14 @@ def render_active_agents(logs):
     
     # Define Agents Map with Steps
     agents_map = {
-        "PurpleTeam": {"name": "紫队工程师", "role": "Purple Team", "icon": "😈", "step": 0},
-        "Warehouse": {"name": "安全数仓", "role": "Data Warehouse", "icon": "🗄️", "step": 1},
-        "DetectionEng": {"name": "检测工程师", "role": "Detection Eng", "icon": "🛠️", "step": 2},
-        "Engine": {"name": "分析引擎", "role": "Analysis Engine", "icon": "⚙️", "step": 3},
-        "Triage": {"name": "分诊工程师", "role": "Triage Analyst", "icon": "🔍", "step": 4},
-        "Forensics": {"name": "取证工程师", "role": "Forensic Investigator", "icon": "🕵️‍♂️", "step": 5},
-        "Commander": {"name": "响应工程师", "role": "Incident Commander", "icon": "🛡️", "step": 5},
-        "Reporter": {"name": "报告工程师", "role": "Reporter", "icon": "📝", "step": 6}
+        "PurpleTeam": {"name": "Purple Team", "role": "Purple Team", "icon": "😈", "step": 0},
+        "Warehouse": {"name": "Data Warehouse", "role": "Data Warehouse", "icon": "🗄️", "step": 1},
+        "DetectionEng": {"name": "Detection Eng", "role": "Detection Eng", "icon": "🛠️", "step": 2},
+        "Engine": {"name": "Analysis Engine", "role": "Analysis Engine", "icon": "⚙️", "step": 3},
+        "Triage": {"name": "Triage Analyst", "role": "Triage Analyst", "icon": "🔍", "step": 4},
+        "Forensics": {"name": "Forensic Inv.", "role": "Forensic Investigator", "icon": "🕵️‍♂️", "step": 5},
+        "Commander": {"name": "Resp. Commander", "role": "Incident Commander", "icon": "🛡️", "step": 5},
+        "Reporter": {"name": "Reporter", "role": "Reporter", "icon": "📝", "step": 6}
     }
     
     # Find active index
@@ -339,11 +339,11 @@ def render_active_agents(logs):
             
         # Styles
         if status == "active":
-            bg = "#e6f3ff"; border = "#2196F3"; opacity = "1.0"; text = "工作中"; color = "#2196F3"; shadow = "0 6px 12px rgba(33,150,243,0.4)"; transform = "scale(1.05)"
+            bg = "#e6f3ff"; border = "#2196F3"; opacity = "1.0"; text = "Active"; color = "#2196F3"; shadow = "0 6px 12px rgba(33,150,243,0.4)"; transform = "scale(1.05)"
         elif status == "completed":
-            bg = "#f0f9f0"; border = "#4CAF50"; opacity = "0.9"; text = "已完成"; color = "#4CAF50"; shadow = "none"; transform = "scale(1.0)"
+            bg = "#f0f9f0"; border = "#4CAF50"; opacity = "0.9"; text = "Completed"; color = "#4CAF50"; shadow = "none"; transform = "scale(1.0)"
         else:
-            bg = "#f8f9fa"; border = "#e0e0e0"; opacity = "0.6"; text = "待命"; color = "#999"; shadow = "none"; transform = "scale(1.0)"
+            bg = "#f8f9fa"; border = "#e0e0e0"; opacity = "0.6"; text = "Standby"; color = "#999"; shadow = "none"; transform = "scale(1.0)"
             
         return (
             f'<div style="min-width: 160px; background-color: {bg}; border: 2px solid {border}; border-radius: 12px; padding: 15px; '
@@ -455,7 +455,7 @@ def render_active_agents(logs):
 
 def render_agent_logs(logs):
     if not logs:
-        content = "<div style='color: #666;'>[System] 等待任务启动...</div>"
+        content = "<div style='color: #666;'>[System] Waiting for task...</div>"
     else:
         # Reverse logs so the latest (last in list) becomes the first in HTML
         # With flex-direction: column-reverse, the first HTML element is at the bottom
@@ -485,7 +485,7 @@ def render_agent_logs(logs):
 def render_alert_queue(active_index=-1):
     with alert_queue_container:
         if not st.session_state['alert_queue']:
-            st.info("暂无告警")
+            st.info("No alerts")
         else:
             # Show last 5 alerts reversed
             for i, alert in enumerate(reversed(st.session_state['alert_queue'])):
@@ -493,7 +493,7 @@ def render_alert_queue(active_index=-1):
                 is_active = (real_index == active_index)
                 
                 icon = "🔥" if is_active else "🕒"
-                status = "**[正在处理]**" if is_active else ""
+                status = "**[Processing]**" if is_active else ""
                 
                 # Extract details safely
                 details = alert.get('details', alert.get('payload', ''))
@@ -511,7 +511,7 @@ def render_alert_queue(active_index=-1):
 def render_decision_history():
     with decision_history_container:
         if not st.session_state['decision_history']:
-            st.text("暂无历史记录")
+            st.text("No history")
         else:
             for item in reversed(st.session_state['decision_history']):
                 st.markdown(f"- {item}")
@@ -519,9 +519,9 @@ def render_decision_history():
 def render_pending_approvals():
     with approval_placeholder.container():
         if not st.session_state.get('pending_approvals'):
-            st.info("暂无待审批事项")
+            st.info("No pending approvals")
         else:
-            st.warning(f"⚠️ 有 {len(st.session_state['pending_approvals'])} 个待审批事项")
+            st.warning(f"⚠️ {len(st.session_state['pending_approvals'])} pending approval(s)")
             
             # Iterate through a copy to allow modification
             for i, item in enumerate(list(st.session_state['pending_approvals'])):
@@ -537,36 +537,36 @@ def render_pending_approvals():
                     action = parts[0].strip()
                     reason = parts[1].strip() if len(parts) > 1 else "No reason provided"
                     
-                    with st.expander(f"待审批: {action} ({ts})", expanded=True):
-                        st.write(f"**原因:** {reason}")
+                    with st.expander(f"Pending Approval: {action} ({ts})", expanded=True):
+                        st.write(f"**Reason:** {reason}")
                         c1, c2 = st.columns(2)
                         
-                        if c1.button("✅ 批准", key=f"approve_{unique_key}_{i}"):
-                            st.success(f"已批准: {action}")
-                            st.session_state['decision_history'].append(f"✅ 批准: {action} ({time.strftime('%H:%M:%S')})")
-                            
+                        if c1.button("✅ Approve", key=f"approve_{unique_key}_{i}"):
+                            st.success(f"Approved: {action}")
+                            st.session_state['decision_history'].append(f"✅ Approved: {action} ({time.strftime('%H:%M:%S')})")
+
                             # Inject into agent history
                             if st.session_state.get('agent_instance'):
-                                 st.session_state['agent_instance'].history.append(f"[System] 用户已批准: {action}")
+                                 st.session_state['agent_instance'].history.append(f"[System] User approved: {action}")
                                  # Also update the displayed logs
-                                 st.session_state['agent_history'].append(f"[System] 用户已批准: {action}")
+                                 st.session_state['agent_history'].append(f"[System] User approved: {action}")
                             
                             st.session_state['pending_approvals'].remove(item)
                             st.rerun()
                             
-                        if c2.button("❌ 拒绝", key=f"deny_{unique_key}_{i}"):
-                            st.error(f"已拒绝: {action}")
-                            st.session_state['decision_history'].append(f"❌ 拒绝: {action} ({time.strftime('%H:%M:%S')})")
-                            
+                        if c2.button("❌ Deny", key=f"deny_{unique_key}_{i}"):
+                            st.error(f"Denied: {action}")
+                            st.session_state['decision_history'].append(f"❌ Denied: {action} ({time.strftime('%H:%M:%S')})")
+
                             # Inject into agent history
                             if st.session_state.get('agent_instance'):
-                                 st.session_state['agent_instance'].history.append(f"[System] 用户已拒绝: {action}")
-                                 st.session_state['agent_history'].append(f"[System] 用户已拒绝: {action}")
+                                 st.session_state['agent_instance'].history.append(f"[System] User denied: {action}")
+                                 st.session_state['agent_history'].append(f"[System] User denied: {action}")
 
                             st.session_state['pending_approvals'].remove(item)
                             st.rerun()
                 except Exception as e:
-                    st.error(f"解析失败: {e}")
+                    st.error(f"Parse failed: {e}")
 
 # Logic Handling
 def start_simulation(alerts, status_msg):
@@ -603,36 +603,36 @@ if purple_btn and purple_scenario:
     st.session_state['agent_history'] = []
     
     # Step 1: Generate Telemetry
-    with st.spinner("Step 1/3: 紫队正在生成攻击遥测数据..."):
+    with st.spinner("Step 1/3: Purple Team generating attack telemetry..."):
         telemetry = temp_agent.run_purple_step1_gen_data(purple_scenario, stream_callback=stream_callback)
         if telemetry:
             st.session_state['telemetry_data'] = telemetry
-            st.success(f"✅ 数据入库完成！生成 {len(telemetry)} 条遥测日志。")
+            st.success(f"✅ Data ingestion complete! Generated {len(telemetry)} telemetry logs.")
             time.sleep(1)
         else:
-            st.error("遥测生成失败")
+            st.error("Telemetry generation failed")
             st.stop()
 
     # Step 2: Develop Rules
-    with st.spinner("Step 2/3: 检测工程师正在开发规则..."):
+    with st.spinner("Step 2/3: Detection Engineer developing rules..."):
         rules = temp_agent.run_purple_step2_dev_rules(telemetry, purple_scenario, stream_callback=stream_callback)
         if rules:
             st.session_state['generated_rules'] = rules
-            st.success(f"✅ 规则开发完成！产出 {len(rules)} 条检测规则。")
+            st.success(f"✅ Rule development complete! Produced {len(rules)} detection rules.")
             time.sleep(1)
         else:
-            st.error("规则开发失败")
+            st.error("Rule development failed")
             st.stop()
 
     # Step 3: Engine Scan
-    with st.spinner("Step 3/3: 分析引擎正在扫描数仓..."):
+    with st.spinner("Step 3/3: Analysis Engine scanning data warehouse..."):
         alerts = temp_agent.run_purple_step3_engine_scan(rules, telemetry, stream_callback=stream_callback)
         if alerts:
-            st.success(f"✅ 威胁检测完成！触发 {len(alerts)} 条告警。")
+            st.success(f"✅ Threat detection complete! Triggered {len(alerts)} alerts.")
             time.sleep(1)
             start_simulation(alerts, "Running Purple Team Scenario...")
         else:
-            st.warning("未触发任何告警 (漏报)")
+            st.warning("No alerts triggered (possible false negative)")
             st.stop()
 
 
@@ -647,7 +647,7 @@ render_active_agents(st.session_state.get('agent_history', []))
 
 # Telemetry Data View (Security Data Warehouse)
 st.markdown("---")
-st.subheader("🗄️ 安全数仓 (Security Data Warehouse)")
+st.subheader("🗄️ Security Data Warehouse")
 
 if 'telemetry_data' in st.session_state and st.session_state['telemetry_data']:
     telemetry_list = st.session_state['telemetry_data']
@@ -691,20 +691,20 @@ if 'telemetry_data' in st.session_state and st.session_state['telemetry_data']:
         
     if table_data:
         df = pd.DataFrame(table_data)
-        with st.expander("📊 遥测数据概览 (Telemetry Overview)", expanded=True):
+        with st.expander("📊 Telemetry Overview", expanded=True):
             st.dataframe(df, use_container_width=True)
     else:
-        st.info("暂无遥测数据可展示")
+        st.info("No telemetry data to display")
 else:
-    with st.expander("📊 遥测数据概览 (Telemetry Overview)", expanded=True):
-        st.info("等待紫队生成数据入库...")
+    with st.expander("📊 Telemetry Overview", expanded=True):
+        st.info("Waiting for Purple Team data ingestion...")
 
 # Detection Engineering Workspace (Rendered in Row 1 Col 1)
 if 'generated_rules' in st.session_state and st.session_state['generated_rules']:
     with detection_workspace_placeholder.container():
         rules = st.session_state['generated_rules']
         
-        tab1, tab2 = st.tabs(["📜 规则列表", "💻 JSON 代码"])
+        tab1, tab2 = st.tabs(["📜 Rule List", "💻 JSON Code"])
         
         with tab1:
             for r in rules:
@@ -718,7 +718,7 @@ if 'generated_rules' in st.session_state and st.session_state['generated_rules']
             st.json(rules_json, expanded=False)
 else:
     with detection_workspace_placeholder.container():
-        st.info("等待检测工程师产出规则...")
+        st.info("Waiting for Detection Engineer rules...")
 
 if 'agent_report' in st.session_state and st.session_state['agent_report']:
     report_placeholder.markdown(st.session_state['agent_report'])
@@ -736,7 +736,7 @@ if st.session_state['simulation_running']:
     start_idx = st.session_state['processed_alerts_count']
     current_alerts = st.session_state.get('active_scenario_alerts', apt_alerts)
     
-    with st.spinner(f'正在模拟攻击链 ({st.session_state.get("agent_status", "Running")})...'):
+    with st.spinner(f'Simulating attack chain ({st.session_state.get("agent_status", "Running")})...'):
         if start_idx < len(current_alerts):
             i = start_idx
             alert = current_alerts[i]
@@ -769,7 +769,7 @@ if st.session_state['simulation_running']:
             
         # Check if done
         elif st.session_state['processed_alerts_count'] >= len(current_alerts):
-            stream_callback("[System] 所有告警处理完毕，正在生成案件汇总报告...")
+            stream_callback("[System] All alerts processed, generating case summary report...")
             final_report = agent.generate_case_report(stream_callback=stream_callback)
             
             st.session_state['agent_status'] = "Scenario Completed"
